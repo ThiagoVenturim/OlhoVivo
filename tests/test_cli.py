@@ -18,15 +18,17 @@ def test_demo_em_json_aponta_exatamente_os_veiculos_irregulares(capsys):
         ("FAKE004", "proibido"),
         ("FAKE006", "so_pisca"),
         ("FAKE008", "carga_descarga"),
+        ("FAKE010", "ponto_onibus"),
     }
-    assert relatorio["total_alertas"] == 4
+    assert relatorio["total_alertas"] == 5
+    assert all(a["status"] == "pendente_revisao_humana" for a in relatorio["alertas"])
 
 
 def test_demo_em_texto_abre_com_o_aviso_de_apoio_a_decisao(capsys):
     assert main(["analisar", "--mapa", MAPA, "--deteccoes", DETECCOES]) == 0
     saida = capsys.readouterr().out
     assert saida.startswith("Apoio a decisao")
-    assert "Alertas para revisao: 4" in saida
+    assert "Alertas para revisao: 5" in saida
 
 
 def test_mascarar_placas_na_saida(capsys):

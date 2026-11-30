@@ -64,11 +64,34 @@ def test_em_areas_sobrepostas_vence_o_primeiro_trecho():
     assert mapa.trecho_de(det((60, 10, 90, 50))).id == "primeiro"
 
 
-def test_mapa_de_exemplo_carrega_as_quatro_regras():
+def test_mapa_de_exemplo_carrega_todas_as_regras():
     mapa = carregar_mapa(EXEMPLOS / "mapa.yaml")
     assert {t.regra for t in mapa.trechos} == set(Regra)
     assert len(mapa.trechos_rotativos()) == 2
+    assert len(mapa.trechos_onibus()) == 2
     assert mapa.referencia is not None
+
+
+def test_carrega_trecho_onibus_definido_apenas_por_coordenadas_geo(tmp_path):
+    texto = """
+trechos:
+  - id: ponto-geo
+    nome: Ponto de Onibus Geografico
+    regra: ponto_onibus
+    coordenadas:
+      lat: -23.55052
+      lon: -46.633308
+"""
+    mapa = carregar_mapa(escrever(tmp_path, texto))
+    trecho = mapa.trecho("ponto-geo")
+    assert trecho.regra is Regra.PONTO_ONIBUS
+    from olhovivo.modelos import PontoGeo
+
+    d_dentro = Deteccao("t1", (500, 500, 600, 600), T0, geo=PontoGeo(-23.55052, -46.633308))
+    assert mapa.trecho_de(d_dentro) == trecho
+
+    d_longe = Deteccao("t2", (500, 500, 600, 600), T0, geo=PontoGeo(-23.56, -46.64))
+    assert mapa.trecho_de(d_longe) is None
 
 
 def test_carrega_trecho_com_zona_polar_e_metadados_rotativo(tmp_path):

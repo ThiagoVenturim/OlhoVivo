@@ -18,6 +18,8 @@ CAIXAS = {
     "proibido": (100.0, 260.0, 200.0, 340.0),
     "pisca": (320.0, 260.0, 420.0, 340.0),
     "pisca-30": (620.0, 260.0, 720.0, 340.0),
+    "ponto-onibus": (100.0, 460.0, 200.0, 540.0),
+    "faixa-onibus": (400.0, 460.0, 500.0, 540.0),
     "fora": (2000.0, 2000.0, 2100.0, 2100.0),
 }
 
@@ -31,6 +33,8 @@ def mapa() -> Mapa:
             Trecho("proibido", "Proibido", Regra.PROIBIDO, (0, 200, 300, 400)),
             Trecho("pisca", "So pisca", Regra.SO_PISCA, (300, 200, 600, 400)),
             Trecho("pisca-30", "So pisca 30 min", Regra.SO_PISCA, (600, 200, 900, 400), 30),
+            Trecho("ponto-onibus", "Ponto de onibus", Regra.PONTO_ONIBUS, (0, 400, 300, 600)),
+            Trecho("faixa-onibus", "Faixa de onibus", Regra.FAIXA_ONIBUS, (300, 400, 600, 600)),
         ]
     )
 
