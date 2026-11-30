@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from olhovivo.modelos import Deteccao, ErroEntrada
+from olhovivo.modelos import Deteccao, ErroEntrada, PontoGeo, PontoPolar
 
 
 @runtime_checkable
@@ -85,12 +85,44 @@ def deteccao_de_dict(dados: Any, indice: int = 0) -> Deteccao:
     if tem_pisca is not None and not isinstance(tem_pisca, bool):
         raise ErroEntrada(f"{rotulo}: tem_pisca deve ser true, false ou null")
 
+    polar = None
+    if "polar" in dados and dados["polar"] is not None:
+        p = dados["polar"]
+        if (
+            not isinstance(p, dict)
+            or "raio_m" not in p
+            or "angulo_graus" not in p
+            or isinstance(p["raio_m"], bool)
+            or isinstance(p["angulo_graus"], bool)
+            or not isinstance(p["raio_m"], int | float)
+            or not isinstance(p["angulo_graus"], int | float)
+        ):
+            raise ErroEntrada(f"{rotulo}: polar deve conter numeros raio_m e angulo_graus")
+        polar = PontoPolar(raio_m=float(p["raio_m"]), angulo_graus=float(p["angulo_graus"]))
+
+    geo = None
+    if "geo" in dados and dados["geo"] is not None:
+        g = dados["geo"]
+        if (
+            not isinstance(g, dict)
+            or "lat" not in g
+            or "lon" not in g
+            or isinstance(g["lat"], bool)
+            or isinstance(g["lon"], bool)
+            or not isinstance(g["lat"], int | float)
+            or not isinstance(g["lon"], int | float)
+        ):
+            raise ErroEntrada(f"{rotulo}: geo deve conter numeros lat e lon")
+        geo = PontoGeo(lat=float(g["lat"]), lon=float(g["lon"]))
+
     return Deteccao(
         id_track=str(id_track),
         bbox=(float(bbox[0]), float(bbox[1]), float(bbox[2]), float(bbox[3])),
         timestamp=timestamp,
         placa=placa or None,
         tem_pisca=tem_pisca,
+        polar=polar,
+        geo=geo,
     )
 
 
