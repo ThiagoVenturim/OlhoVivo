@@ -8,8 +8,9 @@ from typing import Any
 
 import yaml
 
-from olhovivo.coordenadas import geografico_para_polar
+from olhovivo.coordenadas import distancia_haversine_m, geografico_para_polar
 from olhovivo.modelos import (
+    REGRAS_ONIBUS,
     Deteccao,
     ErroEntrada,
     MetadadosRotativo,
@@ -19,6 +20,9 @@ from olhovivo.modelos import (
     Trecho,
     ZonaPolar,
 )
+
+# Tolerance in metres around a stretch's geographic coordinate when no polar zone is set.
+RAIO_PONTO_GEO_PADRAO_M = 10.0
 
 
 class Mapa:
@@ -50,15 +54,34 @@ class Mapa:
                 return trecho
         return None
 
-    def trecho_de(self, deteccao: Deteccao) -> Trecho | None:
-        """Stretch that matches the detection by polar zone (when available) or frame rectangle."""
-        ponto_polar = deteccao.polar
-        if ponto_polar is None and deteccao.geo is not None and self.referencia is not None:
-            ponto_polar = geografico_para_polar(deteccao.geo, self.referencia)
-        if ponto_polar is not None:
-            por_polar = self.trecho_por_polar(ponto_polar)
+    def trecho_por_geo(
+        self, ponto: PontoGeo, *, raio_m: float = RAIO_PONTO_GEO_PADRAO_M
+    ) -> Trecho | None:
+        """First stretch matching ``ponto`` via polar projection or geographic proximity."""
+        if self.referencia is not None:
+            por_polar = self.trecho_por_polar(geografico_para_polar(ponto, self.referencia))
             if por_polar is not None:
                 return por_polar
+        for trecho in self.trechos:
+            if (
+                trecho.coordenadas is not None
+                and distancia_haversine_m(ponto, trecho.coordenadas) <= raio_m
+            ):
+                return trecho
+            if any(distancia_haversine_m(ponto, g) <= raio_m for g in trecho.geometria_geo):
+                return trecho
+        return None
+
+    def trecho_de(self, deteccao: Deteccao) -> Trecho | None:
+        """Stretch that matches the detection by polar zone, geographic point or frame rectangle."""
+        if deteccao.polar is not None:
+            por_polar = self.trecho_por_polar(deteccao.polar)
+            if por_polar is not None:
+                return por_polar
+        if deteccao.geo is not None:
+            por_geo = self.trecho_por_geo(deteccao.geo)
+            if por_geo is not None:
+                return por_geo
 
         centro = deteccao.centro
         for trecho in self.trechos:
@@ -69,6 +92,10 @@ class Mapa:
     def trechos_rotativos(self) -> list[Trecho]:
         """Return all stretches governed by the rotating paid parking rule."""
         return [t for t in self.trechos if t.regra is Regra.ROTATIVO]
+
+    def trechos_onibus(self) -> list[Trecho]:
+        """Return all stretches governed by a bus stop or exclusive bus lane rule."""
+        return [t for t in self.trechos if t.regra in REGRAS_ONIBUS]
 
 
 def _numero(valor: Any, rotulo: str) -> float:
@@ -160,10 +187,24 @@ def _trecho_de_dict(dados: Any, indice: int) -> Trecho:
     if "zona_polar" in dados and dados["zona_polar"] is not None:
         zona_polar = _zona_polar_de_dict(dados["zona_polar"], rotulo)
 
+    coordenadas = None
+    if "coordenadas" in dados and dados["coordenadas"] is not None:
+        coordenadas = _ponto_geo_de_dados(dados["coordenadas"], f"{rotulo}.coordenadas")
+
+    geometria_geo: tuple[PontoGeo, ...] = ()
+    if "geometria_geo" in dados and dados["geometria_geo"] is not None:
+        bruto_geo = dados["geometria_geo"]
+        if not isinstance(bruto_geo, list):
+            raise ErroEntrada(f"{rotulo}: geometria_geo deve ser uma lista de pontos")
+        geometria_geo = tuple(
+            _ponto_geo_de_dados(p, f"{rotulo}.geometria_geo[{i}]")
+            for i, p in enumerate(bruto_geo)
+        )
+
     if "area" not in dados:
-        if zona_polar is None:
+        if zona_polar is None and coordenadas is None and not geometria_geo:
             raise ErroEntrada(f"{rotulo}: campo obrigatorio ausente: area")
-        # Default placeholder frame box when a stretch is defined purely by polar zone.
+        # Default placeholder frame box when a stretch is defined purely by polar/geo zone.
         area_tupla = (0.0, 0.0, 1.0, 1.0)
     else:
         area = dados["area"]
@@ -186,20 +227,6 @@ def _trecho_de_dict(dados: Any, indice: int) -> Trecho:
         rotativo = _rotativo_de_dict(dados["rotativo"], janela, rotulo)
         if janela is None:
             janela = rotativo.limite_minutos
-
-    coordenadas = None
-    if "coordenadas" in dados and dados["coordenadas"] is not None:
-        coordenadas = _ponto_geo_de_dados(dados["coordenadas"], f"{rotulo}.coordenadas")
-
-    geometria_geo: tuple[PontoGeo, ...] = ()
-    if "geometria_geo" in dados and dados["geometria_geo"] is not None:
-        bruto_geo = dados["geometria_geo"]
-        if not isinstance(bruto_geo, list):
-            raise ErroEntrada(f"{rotulo}: geometria_geo deve ser uma lista de pontos")
-        geometria_geo = tuple(
-            _ponto_geo_de_dados(p, f"{rotulo}.geometria_geo[{i}]")
-            for i, p in enumerate(bruto_geo)
-        )
 
     endereco = dados.get("endereco")
     if endereco is not None and not isinstance(endereco, str):

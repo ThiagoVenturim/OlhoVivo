@@ -20,10 +20,13 @@ class Regra(StrEnum):
     PROIBIDO = "proibido"
     CARGA_DESCARGA = "carga_descarga"
     SO_PISCA = "so_pisca"
+    PONTO_ONIBUS = "ponto_onibus"
+    FAIXA_ONIBUS = "faixa_onibus"
 
 
 # Rules that only make sense with a time window.
 REGRAS_COM_JANELA = frozenset({Regra.ROTATIVO, Regra.CARGA_DESCARGA})
+REGRAS_ONIBUS = frozenset({Regra.PONTO_ONIBUS, Regra.FAIXA_ONIBUS})
 
 
 def _validar_caixa(caixa: Caixa, rotulo: str) -> None:

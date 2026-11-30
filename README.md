@@ -2,7 +2,7 @@
 
 [Leia em portugues](README.pt-BR.md)
 
-OlhoVivo checks parked vehicles against the parking rule of each stretch of street: paid rotating parking with a time limit (2h, 5h), no parking, loading and unloading, and hazard-lights-only stops. It takes vehicle detections, a map of the rules and the time each vehicle stayed, and produces a list of alerts for a traffic agent to review.
+OlhoVivo checks parked vehicles against the parking rule of each stretch of street: paid rotating parking with a time limit (2h, 5h), no parking, loading and unloading, hazard-lights-only stops, bus stops, and exclusive bus lanes. It takes vehicle detections, a map of the rules and the time each vehicle stayed, and produces a list of alerts for a traffic agent to review.
 
 It is decision support. It never issues a fine. Every alert leaves the tool marked `pendente_revisao_humana` (pending human review), and only the traffic authority (in Brazil, the Detran and its agents) can decide what to do with it.
 
@@ -22,12 +22,12 @@ olhovivo analisar --mapa examples/mapa.yaml --deteccoes examples/deteccoes.json
 olhovivo geojson --mapa examples/mapa.yaml --saida examples/mapa.geojson
 ```
 
-The example has nine synthetic vehicles. Four of them break a rule and show up in the output:
+The example has ten synthetic vehicles. Five of them break a rule and show up in the output:
 
 ```
 Apoio a decisao: estes alertas NAO sao autuacoes. Cada item exige revisao e confirmacao de um agente de transito habilitado antes de qualquer providencia.
 
-Alertas para revisao: 4
+Alertas para revisao: 5
 
 [1] placa FAKE001 (track t1)
     trecho:    Rua Ficticia, lado par (rotativo 2h) (rot-2h)
@@ -58,6 +58,8 @@ The exit code is 0 when the analysis ran, with or without alerts, and 2 when the
 | `rotativo` | the stay is longer than `janela_minutos` |
 | `carga_descarga` | the stay is longer than `janela_minutos` |
 | `proibido` | the vehicle is stopped (stay of at least `--parado-segundos`) |
+| `ponto_onibus` | a detected vehicle is stopped inside a bus stop zone |
+| `faixa_onibus` | a detected vehicle is stopped inside an exclusive bus lane zone |
 | `so_pisca` | the vehicle is stopped and its hazard lights were seen off |
 
 Details that matter:

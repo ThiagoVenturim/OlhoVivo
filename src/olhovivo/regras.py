@@ -8,6 +8,8 @@ Summary of the rules:
 - rotativo / carga_descarga: infraction when the stay is longer than ``janela_minutos``
   (or ``rotativo.limite_minutos``).
 - proibido: infraction when the vehicle is stopped (stay of at least ``parado_min``).
+- ponto_onibus / faixa_onibus: infraction when a detected vehicle is stopped
+  (stay of at least ``parado_min``) inside a bus stop or exclusive bus lane zone.
 - so_pisca: infraction when stopped with hazard lights seen off. If the source
   never reported the hazard lights, no alert is raised, because there is no
   evidence either way. If the stretch also has ``janela_minutos``, staying
@@ -58,6 +60,12 @@ def _motivo(permanencia: Permanencia, trecho: Trecho, parado_min: timedelta) -> 
         case Regra.PROIBIDO:
             if parado:
                 return f"veiculo parado por {minutos} min em trecho de estacionamento proibido"
+        case Regra.PONTO_ONIBUS:
+            if parado:
+                return f"veiculo parado por {minutos} min em zona de ponto de onibus"
+        case Regra.FAIXA_ONIBUS:
+            if parado:
+                return f"veiculo parado por {minutos} min em faixa exclusiva de onibus"
         case Regra.SO_PISCA:
             if parado and permanencia.tem_pisca is False:
                 return f"veiculo parado por {minutos} min sem pisca-alerta ligado"

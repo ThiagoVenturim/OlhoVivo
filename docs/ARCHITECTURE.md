@@ -22,7 +22,7 @@ All under `src/olhovivo/`.
 | `modelos.py` | Frozen dataclasses: `Deteccao`, `Trecho`, `Veiculo`, `Infracao`, `PontoGeo`, `PontoPolar`, `ZonaPolar`, `MetadadosRotativo`, the `Regra` enum, and `ErroEntrada`. |
 | `coordenadas.py` | Bidirectional conversions between polar, local cartesian (metres) and geographic (WGS84) coordinates. |
 | `fonte.py` | The `FonteDeteccao` protocol, `FonteFake`, and the JSON loader for detections. |
-| `mapa.py` | `Mapa`, the YAML loader, and the detection-to-stretch lookup (polar zone or frame rectangle). |
+| `mapa.py` | `Mapa`, the YAML loader, and the detection-to-stretch lookup (polar zone, geographic point or frame rectangle). |
 | `google_maps.py` | Optional Google Maps Platform adapter (Geocoding, Roads, Places) with API key redaction and offline transport injection. |
 | `geojson.py` | Exports a `Mapa` (including rotating-parking metadata and polar sector polygons) to RFC 7946 GeoJSON. |
 | `tracking.py` | Groups detections by `id_track` and splits each track into stays (`Permanencia`). |
@@ -33,8 +33,8 @@ All under `src/olhovivo/`.
 
 ## Data flow
 
-1. A source yields `Deteccao` objects: track id, bounding box, timestamp, and optionally a plate and whether hazard lights were on.
-2. `Mapa.trecho_de` assigns each detection to the stretch whose rectangle contains the centre of the box, or to none.
+1. A source yields `Deteccao` objects: track id, bounding box, timestamp, and optionally a plate, whether hazard lights were on, and polar or geographic coordinates.
+2. `Mapa.trecho_de` assigns each detection to the stretch whose polar zone, geographic point or frame rectangle contains the vehicle, or to none.
 3. `medir_permanencias` sorts each track by timestamp and cuts it into stays. A stay ends when the next detection is in another stretch, outside every stretch, or later than `lacuna_max` after the previous one.
 4. `avaliar` compares one stay with the rule of its stretch and returns an `Infracao` or `None`.
 5. `montar_relatorio` formats the infractions as alerts with status `pendente_revisao_humana`.

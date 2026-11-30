@@ -66,3 +66,23 @@ trechos:
     coordenadas:
       lat: -23.55042
       lon: -46.63315
+
+  - id: ponto-onibus
+    nome: Rua Ficticia, baia de ponto de onibus (parada e estacionamento proibidos)
+    regra: ponto_onibus
+    area: [600, 200, 900, 400]
+    zona_polar:
+      raio_min_m: 10.0
+      raio_max_m: 30.0
+      angulo_inicio_graus: 270.0
+      angulo_fim_graus: 330.0
+
+  - id: faixa-onibus
+    nome: Rua Ficticia, faixa exclusiva de onibus
+    regra: faixa_onibus
+    area: [0, 400, 600, 550]
+    zona_polar:
+      raio_min_m: 10.0
+      raio_max_m: 40.0
+      angulo_inicio_graus: 330.0
+      angulo_fim_graus: 360.0
