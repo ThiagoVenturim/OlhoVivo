@@ -5,7 +5,8 @@ no I/O: the same input always gives the same output.
 
 Summary of the rules:
 
-- rotativo / carga_descarga: infraction when the stay is longer than ``janela_minutos``.
+- rotativo / carga_descarga: infraction when the stay is longer than ``janela_minutos``
+  (or ``rotativo.limite_minutos``).
 - proibido: infraction when the vehicle is stopped (stay of at least ``parado_min``).
 - so_pisca: infraction when stopped with hazard lights seen off. If the source
   never reported the hazard lights, no alert is raised, because there is no
@@ -33,14 +34,21 @@ def _minutos(duracao: timedelta) -> float:
 def _motivo(permanencia: Permanencia, trecho: Trecho, parado_min: timedelta) -> str | None:
     duracao = permanencia.duracao
     minutos = _minutos(duracao)
-    janela = trecho.janela_minutos
+    janela = trecho.janela_efetiva_minutos
     excedeu_janela = janela is not None and duracao > timedelta(minutes=janela)
     parado = duracao >= parado_min
 
     match trecho.regra:
         case Regra.ROTATIVO:
             if excedeu_janela:
-                return f"permanencia de {minutos} min excede a janela de {janela} min do rotativo"
+                detalhe = ""
+                if trecho.rotativo is not None and trecho.rotativo.horario:
+                    rot = trecho.rotativo
+                    detalhe = f" (rotativo {rot.rotulo_limite}, {rot.horario})"
+                return (
+                    f"permanencia de {minutos} min excede a janela de {janela} min "
+                    f"do rotativo{detalhe}"
+                )
         case Regra.CARGA_DESCARGA:
             if excedeu_janela:
                 return (

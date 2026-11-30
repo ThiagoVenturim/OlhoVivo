@@ -67,6 +67,47 @@ def test_em_areas_sobrepostas_vence_o_primeiro_trecho():
 def test_mapa_de_exemplo_carrega_as_quatro_regras():
     mapa = carregar_mapa(EXEMPLOS / "mapa.yaml")
     assert {t.regra for t in mapa.trechos} == set(Regra)
+    assert len(mapa.trechos_rotativos()) == 2
+    assert mapa.referencia is not None
+
+
+def test_carrega_trecho_com_zona_polar_e_metadados_rotativo(tmp_path):
+    texto = """
+referencia:
+  nome: Poste 1
+  lat: -23.55
+  lon: -46.63
+trechos:
+  - id: rot-polar
+    nome: Rotativo Polar 2h
+    regra: rotativo
+    rotativo:
+      limite_minutos: 120
+      horario: 08:00-18:00
+      dias: seg-sex
+    zona_polar:
+      raio_min_m: 5.0
+      raio_max_m: 30.0
+      angulo_inicio_graus: 0.0
+      angulo_fim_graus: 90.0
+"""
+    mapa = carregar_mapa(escrever(tmp_path, texto))
+    trecho = mapa.trecho("rot-polar")
+    assert trecho.janela_efetiva_minutos == 120
+    assert trecho.rotativo is not None
+    assert trecho.rotativo.rotulo_limite == "2h"
+    assert trecho.rotativo.horario == "08:00-18:00"
+    assert trecho.zona_polar is not None
+    from olhovivo.coordenadas import polar_para_geografico
+    from olhovivo.modelos import PontoPolar
+
+    d_polar = Deteccao("t1", (500, 500, 600, 600), T0, polar=PontoPolar(15.0, 45.0))
+    assert mapa.trecho_de(d_polar) == trecho
+
+    ponto_geo = polar_para_geografico(PontoPolar(15.0, 45.0), mapa.referencia)
+    d_geo = Deteccao("t2", (500, 500, 600, 600), T0, geo=ponto_geo)
+    assert mapa.trecho_de(d_geo) == trecho
+
 
 
 @pytest.mark.parametrize(
