@@ -27,6 +27,9 @@
     {"id_track": "t8", "placa": "FAKE008", "bbox": [620, 60, 720, 140], "timestamp": "2026-01-05T09:45:00"},
 
     {"id_track": "t9", "placa": null, "bbox": [760, 60, 860, 140], "timestamp": "2026-01-05T09:00:00"},
-    {"id_track": "t9", "placa": null, "bbox": [760, 60, 860, 140], "timestamp": "2026-01-05T09:20:00"}
+    {"id_track": "t9", "placa": null, "bbox": [760, 60, 860, 140], "timestamp": "2026-01-05T09:20:00"},
+
+    {"id_track": "t10", "placa": "FAKE010", "bbox": [700, 260, 800, 340], "timestamp": "2026-01-05T09:30:00", "polar": {"raio_m": 20.0, "angulo_graus": 300.0}},
+    {"id_track": "t10", "placa": "FAKE010", "bbox": [700, 260, 800, 340], "timestamp": "2026-01-05T09:33:00", "polar": {"raio_m": 20.0, "angulo_graus": 300.0}}
   ]
 }

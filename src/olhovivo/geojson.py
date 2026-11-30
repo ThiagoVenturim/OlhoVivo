@@ -17,7 +17,7 @@ from typing import Any
 
 from olhovivo.coordenadas import polar_para_geografico
 from olhovivo.mapa import Mapa
-from olhovivo.modelos import PontoGeo, PontoPolar, Regra, Trecho, ZonaPolar
+from olhovivo.modelos import REGRAS_ONIBUS, PontoGeo, PontoPolar, Regra, Trecho, ZonaPolar
 from olhovivo.relatorio import AVISO
 
 
@@ -81,6 +81,7 @@ def _geometria_trecho(trecho: Trecho, referencia: PontoGeo | None) -> dict[str, 
 
 def _propriedades_trecho(trecho: Trecho) -> dict[str, Any]:
     eh_rotativo = trecho.regra is Regra.ROTATIVO
+    eh_onibus = trecho.regra in REGRAS_ONIBUS
     janela = trecho.janela_efetiva_minutos
     props: dict[str, Any] = {
         "id": trecho.id,
@@ -89,6 +90,7 @@ def _propriedades_trecho(trecho: Trecho) -> dict[str, Any]:
         "area_frame": list(trecho.area),
         "janela_minutos": janela,
         "rotativo": eh_rotativo,
+        "zona_onibus": eh_onibus,
     }
     if eh_rotativo:
         rot = trecho.rotativo
@@ -164,6 +166,7 @@ def mapa_para_geojson(mapa: Mapa, *, incluir_referencia: bool = True) -> dict[st
             "aviso": AVISO,
             "total_trechos": len(mapa.trechos),
             "total_rotativos": len(mapa.trechos_rotativos()),
+            "total_zonas_onibus": len(mapa.trechos_onibus()),
         },
         "features": features,
     }

@@ -130,8 +130,9 @@ def test_enriquece_mapa_offline_e_exporta_geojson(tmp_path):
 
     colecao = mapa_para_geojson(enriquecido)
     assert colecao["type"] == "FeatureCollection"
-    assert colecao["metadata"]["total_trechos"] == 5
+    assert colecao["metadata"]["total_trechos"] == 7
     assert colecao["metadata"]["total_rotativos"] == 2
+    assert colecao["metadata"]["total_zonas_onibus"] == 2
     assert "NAO sao autuacoes" in colecao["metadata"]["aviso"]
 
     por_id = {f["id"]: f for f in colecao["features"]}
@@ -142,6 +143,8 @@ def test_enriquece_mapa_offline_e_exporta_geojson(tmp_path):
     assert por_id["rot-2h"]["geometry"]["type"] == "LineString"
     assert por_id["rot-5h"]["properties"]["rotativo_limite"] == "5h"
     assert por_id["proibido"]["properties"]["rotativo"] is False
+    assert por_id["ponto-onibus"]["properties"]["zona_onibus"] is True
+    assert por_id["faixa-onibus"]["properties"]["zona_onibus"] is True
 
     destino = salvar_geojson(enriquecido, tmp_path / "saida.geojson")
     assert destino.is_file()

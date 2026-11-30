@@ -2,7 +2,7 @@
 
 [Read in English](README.md)
 
-O OlhoVivo confere veículos estacionados contra a regra de cada trecho da via: rotativo com limite de tempo (2h, 5h), proibido estacionar, carga e descarga e parada só com pisca-alerta. Ele recebe as detecções dos veículos, um mapa com as regras e o tempo que cada veículo ficou no trecho, e devolve uma lista de alertas para o agente de trânsito revisar.
+O OlhoVivo confere veículos estacionados contra a regra de cada trecho da via: rotativo com limite de tempo (2h, 5h), proibido estacionar, carga e descarga, parada só com pisca-alerta, ponto de ônibus e faixa exclusiva de ônibus. Ele recebe as detecções dos veículos, um mapa com as regras e o tempo que cada veículo ficou no trecho, e devolve uma lista de alertas para o agente de trânsito revisar.
 
 É apoio à decisão. O OlhoVivo nunca autua. Todo alerta sai marcado como `pendente_revisao_humana`, e só a autoridade de trânsito (o Detran e seus agentes) decide o que fazer com ele.
 
@@ -22,12 +22,12 @@ olhovivo analisar --mapa examples/mapa.yaml --deteccoes examples/deteccoes.json
 olhovivo geojson --mapa examples/mapa.yaml --saida examples/mapa.geojson
 ```
 
-O exemplo tem nove veículos sintéticos. Quatro deles descumprem a regra do trecho e aparecem na saída:
+O exemplo tem dez veículos sintéticos. Cinco deles descumprem a regra do trecho e aparecem na saída:
 
 ```
 Apoio a decisao: estes alertas NAO sao autuacoes. Cada item exige revisao e confirmacao de um agente de transito habilitado antes de qualquer providencia.
 
-Alertas para revisao: 4
+Alertas para revisao: 5
 
 [1] placa FAKE001 (track t1)
     trecho:    Rua Ficticia, lado par (rotativo 2h) (rot-2h)
@@ -60,6 +60,8 @@ O código de saída é 0 quando a análise rodou, com ou sem alertas, e 2 quando
 | `rotativo` | a permanência passa de `janela_minutos` |
 | `carga_descarga` | a permanência passa de `janela_minutos` |
 | `proibido` | o veículo está parado (permanência de pelo menos `--parado-segundos`) |
+| `ponto_onibus` | o veículo detectado está parado dentro da zona de ponto de ônibus |
+| `faixa_onibus` | o veículo detectado está parado dentro da faixa exclusiva de ônibus |
 | `so_pisca` | o veículo está parado e o pisca-alerta foi visto desligado |
 
 Detalhes que fazem diferença:
