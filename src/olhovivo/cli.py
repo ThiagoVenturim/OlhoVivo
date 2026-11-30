@@ -1,4 +1,4 @@
-"""Command line: ``olhovivo analisar --mapa mapa.yaml --deteccoes deteccoes.json``."""
+"""Command line: ``olhovivo analisar`` and ``olhovivo geojson``."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from datetime import timedelta
 
 from olhovivo import __version__
 from olhovivo.fonte import FonteFake, carregar_deteccoes
+from olhovivo.geojson import formatar_geojson, salvar_geojson
+from olhovivo.google_maps import AdaptadorGoogleMaps, enriquecer_mapa
 from olhovivo.mapa import carregar_mapa
 from olhovivo.modelos import ErroEntrada
 from olhovivo.pipeline import analisar
@@ -55,11 +57,35 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="oculta parte da placa na saida",
     )
+
+    g = sub.add_parser("geojson", help="exporta o mapa de regras para GeoJSON")
+    g.add_argument("--mapa", required=True, help="YAML com os trechos e regras")
+    g.add_argument("--saida", default=None, help="arquivo de destino (padrao: stdout)")
+    g.add_argument(
+        "--enriquecer-google-maps",
+        action="store_true",
+        help="consulta Google Maps (usa GOOGLE_MAPS_API_KEY de env/.env) antes de exportar",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+
+    if args.comando == "geojson":
+        try:
+            mapa = carregar_mapa(args.mapa)
+            if args.enriquecer_google_maps:
+                adaptador = AdaptadorGoogleMaps()
+                mapa = enriquecer_mapa(mapa, adaptador)
+            if args.saida:
+                salvar_geojson(mapa, args.saida)
+            else:
+                print(formatar_geojson(mapa))
+        except (ErroEntrada, OSError) as erro:
+            print(f"erro: {erro}", file=sys.stderr)
+            return 2
+        return 0
 
     try:
         mapa = carregar_mapa(args.mapa)

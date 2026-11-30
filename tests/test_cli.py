@@ -59,3 +59,15 @@ def test_mapa_invalido_retorna_codigo_2(capsys, tmp_path):
 def test_sem_subcomando_falha():
     with pytest.raises(SystemExit):
         main([])
+
+
+def test_subcomando_geojson_exporta_colecao_valida(capsys, tmp_path):
+    assert main(["geojson", "--mapa", MAPA]) == 0
+    colecao = json.loads(capsys.readouterr().out)
+    assert colecao["type"] == "FeatureCollection"
+    assert colecao["metadata"]["total_rotativos"] == 2
+
+    saida = tmp_path / "mapa.geojson"
+    assert main(["geojson", "--mapa", MAPA, "--saida", str(saida)]) == 0
+    assert json.loads(saida.read_text(encoding="utf-8"))["type"] == "FeatureCollection"
+

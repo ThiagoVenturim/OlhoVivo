@@ -1,30 +1,68 @@
 # Synthetic street map for the offline demo. Areas are rectangles in frame
-# pixels: [x1, y1, x2, y2]. Nothing here describes a real street or camera.
+# pixels: [x1, y1, x2, y2], plus optional polar zones relative to a reference
+# point (e.g. a camera pole) and rotating-parking metadata. Nothing here
+# describes a real street or camera.
+referencia:
+  nome: Poste de referencia sintetico
+  lat: -23.55052
+  lon: -46.633308
+
 trechos:
   - id: rot-2h
     nome: Rua Ficticia, lado par (rotativo 2h)
     regra: rotativo
     janela_minutos: 120
     area: [0, 0, 300, 200]
+    endereco: Rua Ficticia, 100 - Centro
+    rotativo:
+      limite_minutos: 120
+      horario: 08:00-18:00
+      dias: seg-sex
+    zona_polar:
+      raio_min_m: 5.0
+      raio_max_m: 35.0
+      angulo_inicio_graus: 0.0
+      angulo_fim_graus: 90.0
 
   - id: rot-5h
     nome: Rua Ficticia, lado impar (rotativo 5h)
     regra: rotativo
     janela_minutos: 300
     area: [300, 0, 600, 200]
+    endereco: Rua Ficticia, 101 - Centro
+    rotativo:
+      limite_minutos: 300
+      horario: 08:00-18:00
+      dias: seg-sab
+    zona_polar:
+      raio_min_m: 5.0
+      raio_max_m: 35.0
+      angulo_inicio_graus: 90.0
+      angulo_fim_graus: 180.0
 
   - id: carga
     nome: Rua Ficticia, doca (carga e descarga 30 min)
     regra: carga_descarga
     janela_minutos: 30
     area: [600, 0, 900, 200]
+    coordenadas:
+      lat: -23.55062
+      lon: -46.63345
 
   - id: proibido
     nome: Rua Ficticia, esquina (proibido estacionar)
     regra: proibido
     area: [0, 200, 300, 400]
+    zona_polar:
+      raio_min_m: 5.0
+      raio_max_m: 25.0
+      angulo_inicio_graus: 180.0
+      angulo_fim_graus: 270.0
 
   - id: pisca
     nome: Rua Ficticia, embarque (so com pisca-alerta)
     regra: so_pisca
     area: [300, 200, 600, 400]
+    coordenadas:
+      lat: -23.55042
+      lon: -46.63315

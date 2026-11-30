@@ -19,6 +19,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -e .[dev]
 olhovivo analisar --mapa examples/mapa.yaml --deteccoes examples/deteccoes.json
+olhovivo geojson --mapa examples/mapa.yaml --saida examples/mapa.geojson
 ```
 
 The example has nine synthetic vehicles. Four of them break a rule and show up in the output:
@@ -69,15 +70,35 @@ Details that matter:
 
 ## Input files
 
-The map is YAML. Each stretch has a rectangle in frame pixels, `[x1, y1, x2, y2]`. A detection belongs to the stretch that contains the centre of its bounding box; if areas overlap, the first stretch listed wins.
+The map is YAML. Each stretch has a rectangle in frame pixels (`[x1, y1, x2, y2]`) and may also include:
+
+- a polar sector (`zona_polar`: `raio_min_m`, `raio_max_m`, `angulo_inicio_graus`, `angulo_fim_graus`) relative to a reference point (`referencia`, such as a camera pole),
+- rotating-parking metadata (`rotativo`: `limite_minutos` e.g. 120 for 2h or 300 for 5h, `horario`, `dias`),
+- street address (`endereco`) or geographic coordinates (`coordenadas`) for optional Google Maps enrichment (Geocoding, Roads, Places) and GeoJSON export (`examples/mapa.geojson`).
+
+When using the optional `AdaptadorGoogleMaps`, set `GOOGLE_MAPS_API_KEY` in the environment or in a local `.env` file (see `.env.example`; never commit a real key) and follow the Google Maps Platform Terms of Service. Tests run offline with mocked responses.
 
 ```yaml
+referencia:
+  nome: Poste de referencia sintetico
+  lat: -23.55052
+  lon: -46.633308
+
 trechos:
   - id: rot-2h
     nome: Rua Ficticia, lado par (rotativo 2h)
     regra: rotativo
     janela_minutos: 120
     area: [0, 0, 300, 200]
+    rotativo:
+      limite_minutos: 120
+      horario: 08:00-18:00
+      dias: seg-sex
+    zona_polar:
+      raio_min_m: 5.0
+      raio_max_m: 35.0
+      angulo_inicio_graus: 0.0
+      angulo_fim_graus: 90.0
 ```
 
 Detections are JSON, either a list or an object with a `deteccoes` list. `placa` and `tem_pisca` are optional. Timestamps are ISO 8601.
