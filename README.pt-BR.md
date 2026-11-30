@@ -19,6 +19,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -e .[dev]
 olhovivo analisar --mapa examples/mapa.yaml --deteccoes examples/deteccoes.json
+olhovivo geojson --mapa examples/mapa.yaml --saida examples/mapa.geojson
 ```
 
 O exemplo tem nove veículos sintéticos. Quatro deles descumprem a regra do trecho e aparecem na saída:
@@ -71,15 +72,35 @@ Detalhes que fazem diferença:
 
 ## Arquivos de entrada
 
-O mapa é um YAML. Cada trecho tem um retângulo em pixels do quadro, `[x1, y1, x2, y2]`. A detecção pertence ao trecho que contém o centro da sua caixa; se as áreas se sobrepõem, vale o primeiro trecho da lista.
+O mapa é um YAML. Cada trecho tem um retângulo em pixels do quadro (`[x1, y1, x2, y2]`) e também pode incluir:
+
+- setor em coordenadas polares (`zona_polar`: `raio_min_m`, `raio_max_m`, `angulo_inicio_graus`, `angulo_fim_graus`) relativo a um ponto de referência (`referencia`, como um poste ou câmera),
+- metadados de estacionamento rotativo (`rotativo`: `limite_minutos` como 120 para 2h ou 300 para 5h, `horario`, `dias`),
+- endereço (`endereco`) ou coordenadas geográficas (`coordenadas`) para enriquecimento opcional via Google Maps (Geocoding, Roads, Places) e exportação para GeoJSON (`examples/mapa.geojson`).
+
+Para usar o `AdaptadorGoogleMaps` opcional, defina `GOOGLE_MAPS_API_KEY` no ambiente ou num arquivo `.env` local (veja `.env.example`; nunca faça commit de chave real) e respeite os Termos de Serviço do Google Maps Platform. Os testes rodam offline com respostas mockadas.
 
 ```yaml
+referencia:
+  nome: Poste de referencia sintetico
+  lat: -23.55052
+  lon: -46.633308
+
 trechos:
   - id: rot-2h
     nome: Rua Ficticia, lado par (rotativo 2h)
     regra: rotativo
     janela_minutos: 120
     area: [0, 0, 300, 200]
+    rotativo:
+      limite_minutos: 120
+      horario: 08:00-18:00
+      dias: seg-sex
+    zona_polar:
+      raio_min_m: 5.0
+      raio_max_m: 35.0
+      angulo_inicio_graus: 0.0
+      angulo_fim_graus: 90.0
 ```
 
 As detecções são um JSON: uma lista, ou um objeto com a lista em `deteccoes`. `placa` e `tem_pisca` são opcionais. O timestamp é ISO 8601.

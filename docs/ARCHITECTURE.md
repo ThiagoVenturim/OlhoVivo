@@ -19,14 +19,17 @@ All under `src/olhovivo/`.
 
 | Module | Responsibility |
 | --- | --- |
-| `modelos.py` | Frozen dataclasses: `Deteccao`, `Trecho`, `Veiculo`, `Infracao`, the `Regra` enum, and `ErroEntrada`. |
+| `modelos.py` | Frozen dataclasses: `Deteccao`, `Trecho`, `Veiculo`, `Infracao`, `PontoGeo`, `PontoPolar`, `ZonaPolar`, `MetadadosRotativo`, the `Regra` enum, and `ErroEntrada`. |
+| `coordenadas.py` | Bidirectional conversions between polar, local cartesian (metres) and geographic (WGS84) coordinates. |
 | `fonte.py` | The `FonteDeteccao` protocol, `FonteFake`, and the JSON loader for detections. |
-| `mapa.py` | `Mapa`, the YAML loader, and the detection-to-stretch lookup. |
+| `mapa.py` | `Mapa`, the YAML loader, and the detection-to-stretch lookup (polar zone or frame rectangle). |
+| `google_maps.py` | Optional Google Maps Platform adapter (Geocoding, Roads, Places) with API key redaction and offline transport injection. |
+| `geojson.py` | Exports a `Mapa` (including rotating-parking metadata and polar sector polygons) to RFC 7946 GeoJSON. |
 | `tracking.py` | Groups detections by `id_track` and splits each track into stays (`Permanencia`). |
 | `regras.py` | Decides whether a stay breaks the rule of its stretch. Pure functions. |
 | `pipeline.py` | `analisar`: drains a source, measures stays, applies the rules. |
 | `relatorio.py` | Turns infractions into the alert report (dict, JSON or text). |
-| `cli.py` | `olhovivo analisar`. |
+| `cli.py` | `olhovivo analisar` and `olhovivo geojson`. |
 
 ## Data flow
 
