@@ -27,6 +27,8 @@ from olhovivo.google_maps import (
 )
 from olhovivo.mapa import Mapa, carregar_mapa
 from olhovivo.modelos import (
+    REGRAS_COM_JANELA,
+    REGRAS_ONIBUS,
     Deteccao,
     ErroEntrada,
     Infracao,
@@ -44,6 +46,8 @@ from olhovivo.relatorio import montar_relatorio
 __version__ = "0.1.0"
 
 __all__ = [
+    "REGRAS_COM_JANELA",
+    "REGRAS_ONIBUS",
     "AdaptadorGoogleMaps",
     "Deteccao",
     "ErroEntrada",
